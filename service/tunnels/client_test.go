@@ -107,7 +107,7 @@ func newFakeAPI(t *testing.T) (*fakeAPI, ApiClient) {
 	return f, c
 }
 
-func TestApiClient_ValidTokenIsNotRefreshed(t *testing.T) {
+func TestApiClient_ValidTokenIsReused(t *testing.T) {
 	f, c := newFakeAPI(t)
 
 	require.NoError(t, c.DeleteWebhook(context.Background(), "wh-1"))
@@ -118,7 +118,7 @@ func TestApiClient_ValidTokenIsNotRefreshed(t *testing.T) {
 
 // The listen session deletes its webhook when it ends. If that is more than 30 minutes after the start, the token has
 // expired and the webhook must still be deleted.
-func TestApiClient_ExpiredTokenIsRefreshedAndTheRequestRepeated(t *testing.T) {
+func TestApiClient_ExpiredTokenIsReplacedAndTheRequestRepeated(t *testing.T) {
 	f, c := newFakeAPI(t)
 	f.expire()
 
@@ -144,13 +144,13 @@ func TestApiClient_RepeatedRequestSendsTheBodyAgain(t *testing.T) {
 	require.Contains(t, bodies[0], `"title":"listen"`)
 }
 
-func TestApiClient_FailedRefreshFailsTheRequest(t *testing.T) {
+func TestApiClient_FailedNewTokenFailsTheRequest(t *testing.T) {
 	f, c := newFakeAPI(t)
 	f.expire()
 	f.failAuth()
 
 	err := c.DeleteWebhook(context.Background(), "wh-1")
 
-	require.ErrorContains(t, err, "refresh access token")
+	require.ErrorContains(t, err, "get new access token")
 	require.Equal(t, 1, f.count(http.MethodDelete))
 }

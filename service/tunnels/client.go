@@ -57,12 +57,10 @@ type apiClient struct {
 	proxyAddress     string
 	usersCredentials UserCredentials
 	accessToken      string
-	scopes           string
 	httpClient       http.Client
 }
 
 func (e *apiClient) Authorise(ctx context.Context, scopes string) error {
-	e.scopes = scopes
 	authReq := []byte(fmt.Sprintf(`client_id=%s&client_secret=%s&grant_type=client_credentials&scope=%s`,
 		e.usersCredentials.ClientID, e.usersCredentials.ClientSecret, scopes))
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, e.proxyAddress+"/auth/token", bytes.NewBuffer(authReq))
@@ -231,14 +229,14 @@ func (e *apiClient) patch(ctx context.Context, request interface{}, uri string) 
 }
 
 // send makes the request with the current access token. The token lives 30 minutes, so on 401 it gets a new one
-// with the scopes of the last Authorise and repeats the request once.
+// and repeats the request once.
 func (e *apiClient) send(ctx context.Context, method, uri string, body []byte) (int, []byte, error) {
 	code, respBody, err := e.sendOnce(ctx, method, uri, body)
-	if err != nil || code != http.StatusUnauthorized || e.scopes == "" {
+	if err != nil || code != http.StatusUnauthorized {
 		return code, respBody, err
 	}
-	if err := e.Authorise(ctx, e.scopes); err != nil {
-		return 0, nil, errors.Wrap(err, "refresh access token")
+	if err := e.Authorise(ctx, requiredScopes); err != nil {
+		return 0, nil, errors.Wrap(err, "get new access token")
 	}
 	return e.sendOnce(ctx, method, uri, body)
 }
