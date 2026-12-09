@@ -57,10 +57,12 @@ type apiClient struct {
 	proxyAddress     string
 	usersCredentials UserCredentials
 	accessToken      string
+	scopes           string
 	httpClient       http.Client
 }
 
 func (e *apiClient) Authorise(ctx context.Context, scopes string) error {
+	e.scopes = scopes
 	authReq := []byte(fmt.Sprintf(`client_id=%s&client_secret=%s&grant_type=client_credentials&scope=%s`,
 		e.usersCredentials.ClientID, e.usersCredentials.ClientSecret, scopes))
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, e.proxyAddress+"/auth/token", bytes.NewBuffer(authReq))
@@ -172,14 +174,9 @@ func (e *apiClient) DeleteWebhook(ctx context.Context, id string) error {
 }
 
 func (e *apiClient) delete(ctx context.Context, uri string) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, e.proxyAddress+uri, nil)
+	code, _, err := e.send(ctx, http.MethodDelete, uri, nil)
 	if err != nil {
-		return errors.Wrap(err, "NewRequestWithContext")
-	}
-	e.addHeaders(req)
-	code, _, err := e.io(req)
-	if err != nil {
-		return errors.Wrap(err, "io")
+		return errors.Wrap(err, "send")
 	}
 	if code != http.StatusNoContent {
 		return errors.New("Wrong http code: " + strconv.Itoa(code))
@@ -199,16 +196,11 @@ func (e *apiClient) create(ctx context.Context, request interface{}, uri string)
 }
 
 func (e *apiClient) get(ctx context.Context, uri string) ([]byte, int, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, e.proxyAddress+uri, nil)
+	code, body, err := e.send(ctx, http.MethodGet, uri, nil)
 	if err != nil {
-		return nil, 0, errors.Wrap(err, "NewRequestWithContext")
+		return nil, 0, errors.Wrap(err, "send")
 	}
-	e.addHeaders(req)
-	code, body, err := e.io(req)
-	if err != nil {
-		return nil, 0, errors.Wrap(err, "io")
-	}
-	return body, code, err
+	return body, code, nil
 }
 
 func (e *apiClient) post(ctx context.Context, request interface{}, uri string) ([]byte, int, error) {
@@ -216,16 +208,11 @@ func (e *apiClient) post(ctx context.Context, request interface{}, uri string) (
 	if err != nil {
 		return nil, 0, errors.Wrap(err, "Marshal")
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, e.proxyAddress+uri, bytes.NewBuffer(out))
+	code, body, err := e.send(ctx, http.MethodPost, uri, out)
 	if err != nil {
-		return nil, 0, errors.Wrap(err, "NewRequestWithContext")
+		return nil, 0, errors.Wrap(err, "send")
 	}
-	e.addHeaders(req)
-	code, body, err := e.io(req)
-	if err != nil {
-		return nil, 0, errors.Wrap(err, "io")
-	}
-	return body, code, err
+	return body, code, nil
 }
 
 func (e *apiClient) patch(ctx context.Context, request interface{}, uri string) error {
@@ -233,19 +220,44 @@ func (e *apiClient) patch(ctx context.Context, request interface{}, uri string) 
 	if err != nil {
 		return errors.Wrap(err, "Marshal")
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPatch, e.proxyAddress+uri, bytes.NewBuffer(out))
+	code, _, err := e.send(ctx, http.MethodPatch, uri, out)
 	if err != nil {
-		return errors.Wrap(err, "NewRequestWithContext")
-	}
-	e.addHeaders(req)
-	code, _, err := e.io(req)
-	if err != nil {
-		return errors.Wrap(err, "io")
+		return errors.Wrap(err, "send")
 	}
 	if code != http.StatusOK {
 		return errors.New("Wrong http code: " + strconv.Itoa(code))
 	}
 	return nil
+}
+
+// send makes the request with the current access token. The token lives 30 minutes, so on 401 it gets a new one
+// with the scopes of the last Authorise and repeats the request once.
+func (e *apiClient) send(ctx context.Context, method, uri string, body []byte) (int, []byte, error) {
+	code, respBody, err := e.sendOnce(ctx, method, uri, body)
+	if err != nil || code != http.StatusUnauthorized || e.scopes == "" {
+		return code, respBody, err
+	}
+	if err := e.Authorise(ctx, e.scopes); err != nil {
+		return 0, nil, errors.Wrap(err, "refresh access token")
+	}
+	return e.sendOnce(ctx, method, uri, body)
+}
+
+func (e *apiClient) sendOnce(ctx context.Context, method, uri string, body []byte) (int, []byte, error) {
+	var reqBody io.Reader
+	if body != nil {
+		reqBody = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, e.proxyAddress+uri, reqBody)
+	if err != nil {
+		return 0, nil, errors.Wrap(err, "NewRequestWithContext")
+	}
+	e.addHeaders(req)
+	code, respBody, err := e.io(req)
+	if err != nil {
+		return 0, nil, errors.Wrap(err, "io")
+	}
+	return code, respBody, nil
 }
 
 func (e *apiClient) io(req *http.Request) (int, []byte, error) {
