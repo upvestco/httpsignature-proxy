@@ -139,8 +139,8 @@ func startWithUI(cfg *config.Config, signerConfigs map[string]runtime.SignerConf
 	}
 	wg.Wait()
 	if tnls != nil {
-		close(userCredentialsCh)
 		tnls.Stop()
+		close(userCredentialsCh)
 	}
 }
 
@@ -171,8 +171,8 @@ func startDefault(cfg *config.Config, signerConfigs map[string]runtime.SignerCon
 	signal.Notify(c, syscall.SIGTERM, syscall.SIGINT)
 	<-c
 	if tnls != nil {
-		close(userCredentialsCh)
 		tnls.Stop()
+		close(userCredentialsCh)
 	}
 }
 

@@ -97,15 +97,6 @@ func (e *tunnel) pullEvents(ctx context.Context, endpointID string) error {
 	if err != nil {
 		return errors.Wrap(err, "doPull")
 	}
-	if code == http.StatusUnauthorized {
-		if err := e.apiClient.Authorise(ctx, requiredScopes); err != nil {
-			return errors.Wrap(err, "Could not open the Webhook events tunnel. You client must have '"+requiredScopes+"' scope(s)")
-		}
-		items, code, err = e.apiClient.GetEvents(ctx, endpointID)
-		if err != nil {
-			return errors.Wrap(err, "doPull")
-		}
-	}
 	if serviceIsNotAccessible(code) {
 		return errTunnelNotAvailable
 	}
