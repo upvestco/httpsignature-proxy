@@ -5,21 +5,21 @@
 class HttpsignatureProxy < Formula
   desc "Localhost HTTP Signatures proxy."
   homepage "https://github.com/upvestco/httpsignature-proxy"
-  version "1.3.20"
+  version "1.3.21"
   license "Apache 2.0"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.20/httpsignature-proxy_v1.3.20_darwin_amd64.tar.gz"
-      sha256 "081a893557f4c979082b1e1c527551eea079780197c2489d60ca73b157047a0a"
+      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.21/httpsignature-proxy_v1.3.21_darwin_amd64.tar.gz"
+      sha256 "98f54dbc05fe734c3a9b23cd0d6322c6d5ab8c1cb0d0e3cc49afe7c29bed9108"
 
       define_method(:install) do
         bin.install "httpsignature-proxy"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.20/httpsignature-proxy_v1.3.20_darwin_arm64.tar.gz"
-      sha256 "6e853529225890f67d5afa06f530e46198a2df057f37e608784f38661c8d13b4"
+      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.21/httpsignature-proxy_v1.3.21_darwin_arm64.tar.gz"
+      sha256 "bab504b82c087fb4f8d8cde899b00a7dac02f724dc50933cd455e274e2f2471d"
 
       define_method(:install) do
         bin.install "httpsignature-proxy"
@@ -29,15 +29,15 @@ class HttpsignatureProxy < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.20/httpsignature-proxy_v1.3.20_linux_amd64.tar.gz"
-      sha256 "6884350f36b0abe20b828ac3ec6f09562fb8420ac6ef634e710b7999454a816c"
+      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.21/httpsignature-proxy_v1.3.21_linux_amd64.tar.gz"
+      sha256 "061e74b96c8a98e0a3cbac2e782cf39214884d0b56831414eb64433e753d4410"
       define_method(:install) do
         bin.install "httpsignature-proxy"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.20/httpsignature-proxy_v1.3.20_linux_arm64.tar.gz"
-      sha256 "76e4d03a5c7e340c8f0f4d08abc393260900f475db9903c085f519b84a556c04"
+      url "https://github.com/upvestco/httpsignature-proxy/releases/download/v1.3.21/httpsignature-proxy_v1.3.21_linux_arm64.tar.gz"
+      sha256 "e8fdb23f1c5ff43d355f696e6e7e0f2993555548d18e764d8069a99998277ee1"
       define_method(:install) do
         bin.install "httpsignature-proxy"
       end
