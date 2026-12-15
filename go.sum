@@ -33,8 +33,8 @@ github.com/mattn/go-runewidth v0.0.19 h1:v++JhqYnZuu5jSKrk9RbgF5v4CGUjqRfBm05byF
 github.com/mattn/go-runewidth v0.0.19/go.mod h1:XBkDxAl56ILZc9knddidhrOlY5R/pDhgLpndooCuJAs=
 github.com/mitchellh/go-homedir v1.1.0 h1:lukF9ziXFxDFPkA1vsr5zpc1XuPDn/wFntq5mG+4E0Y=
 github.com/mitchellh/go-homedir v1.1.0/go.mod h1:SfyaCUpYCn1Vlf4IUYiD9fPX4A5wJrkLzIz1N1q0pr0=
-github.com/neilotoole/jsoncolor v0.10.1 h1:Z3wHhAjPYhotZn3HYsAsChCwKP5GLZKJl0nMygAwlmo=
-github.com/neilotoole/jsoncolor v0.10.1/go.mod h1:Z2y/mvGwHP9ahpU7JZVAkx4JlaO6eJBJ1AK1SxrmFe4=
+github.com/neilotoole/jsoncolor v0.10.2 h1:FMa+PRmbaNva8XiXAfEQb1XApqrfedEfwGjRvXTEmFY=
+github.com/neilotoole/jsoncolor v0.10.2/go.mod h1:Z2y/mvGwHP9ahpU7JZVAkx4JlaO6eJBJ1AK1SxrmFe4=
 github.com/nsf/termbox-go v1.1.2 h1:7BOmx3jpW/N2YWQF6mF26j54eV7eUmNn5wzuddsJzWg=
 github.com/nsf/termbox-go v1.1.2/go.mod h1:QzxBrv7y4i994ggoegReFLc3XFoDMD3uSlJyMqDgz1I=
 github.com/nwidger/jsoncolor v0.3.2 h1:rVJJlwAWDJShnbTYOQ5RM7yTA20INyKXlJ/fg4JMhHQ=
